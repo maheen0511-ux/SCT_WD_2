@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch</title>
+<style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f4; margin: 0; padding: 0; }
+    .stopwatch-container { background: white; max-width: 400px; margin: 80px auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .display { font-size: 2em; padding: 15px; border: 2px solid #333; border-radius: 8px; margin-bottom: 20px; background: #f9f9f9; }
+    .buttons button { padding: 10px 20px; margin: 5px; font-size: 1em; border: none; border-radius: 5px; cursor: pointer; }
+    #startPauseBtn { background: #28a745; color: white; }
+    #resetBtn { background: #dc3545; color: white; }
+    #lapBtn { background: #007bff; color: white; }
+    .buttons button:hover { opacity: 0.8; }
+    ul { list-style: none; padding: 0; max-height: 200px; overflow-y: auto; text-align: left; }
+    ul li { padding: 8px; background: #f1f1f1; margin: 5px 0; border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<div class="stopwatch-container">
+    <h1>⏱ Stopwatch</h1>
+    <div id="display" class="display">00:00:00.00</div>
+    <div class="buttons">
+        <button id="startPauseBtn">Start</button>
+        <button id="resetBtn">Reset</button>
+        <button id="lapBtn">Lap</button>
+    </div>
+    <h2>Laps</h2>
+    <ul id="laps"></ul>
+</div>
+
+<script>
+let startTime, updatedTime, difference = 0, tInterval;
+let running = false;
+
+const display = document.getElementById("display");
+const startPauseBtn = document.getElementById("startPauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+const lapBtn = document.getElementById("lapBtn");
+const laps = document.getElementById("laps");
+
+function startPause() {
+    if (!running) {
+        startTime = new Date().getTime() - difference;
+        tInterval = setInterval(updateTime, 10);
+        startPauseBtn.innerHTML = "Pause";
+        startPauseBtn.style.background = "#ffc107";
+        running = true;
+    } else {
+        clearInterval(tInterval);
+        difference = new Date().getTime() - startTime;
+        startPauseBtn.innerHTML = "Start";
+        startPauseBtn.style.background = "#28a745";
+        running = false;
+    }
+}
+
+function reset() {
+    clearInterval(tInterval);
+    display.innerHTML = "00:00:00.00";
+    startPauseBtn.innerHTML = "Start";
+    startPauseBtn.style.background = "#28a745";
+    running = false;
+    difference = 0;
+    laps.innerHTML = "";
+}
+
+function updateTime() {
+    updatedTime = new Date().getTime() - startTime;
+    let hours = Math.floor(updatedTime / (1000 * 60 * 60));
+    let minutes = Math.floor((updatedTime % (1000 * 60 * 60)) / (1000 * 60));
+    let seconds = Math.floor((updatedTime % (1000 * 60)) / 1000);
+    let milliseconds = Math.floor((updatedTime % 1000) / 10);
+
+    display.innerHTML = 
+        (hours < 10 ? "0" + hours : hours) + ":" +
+        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+        (seconds < 10 ? "0" + seconds : seconds) + "." +
+        (milliseconds < 10 ? "0" + milliseconds : milliseconds);
+}
+
+function addLap() {
+    if (running) {
+        let lapTime = display.innerHTML;
+        let li = document.createElement("li");
+        li.textContent = `Lap ${laps.children.length + 1}: ${lapTime}`;
+        laps.appendChild(li);
+    }
+}
+
+startPauseBtn.addEventListener("click", startPause);
+resetBtn.addEventListener("click", reset);
+lapBtn.addEventListener("click", addLap);
+</script>
+
+</body>
+</html>
